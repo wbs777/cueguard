@@ -1,0 +1,27 @@
+// Generated file, DON'T EDIT IT
+package "wbs777/cueguard"
+
+// Values
+pub fn audit(Int32, Int32, Int32, Int32) -> Int32
+
+pub fn coverage(Array[(Int32, Int32)], Array[(Int32, Int32)], Int32) -> Array[Int32]?
+
+pub fn estimate(String, String) -> String
+
+pub fn offsets(Array[(Int32, Int32)], Array[(Int32, Int32)], Array[Int32]) -> (Array[Int32], Int32)?
+
+pub fn parse_srt(String) -> (Array[(Int32, Int32)], Int32)
+
+pub fn report(String, String, Int32) -> String
+
+pub fn scan(Array[(Int32, Int32)]) -> Array[(Int32, Int32)]
+
+pub fn time_ms(String) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

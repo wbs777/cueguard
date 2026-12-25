@@ -1,0 +1,7 @@
+/_build/
+/target/
+/.mooncakes/
+/dist/
+*.log
+.DS_Store
+*.srt.local

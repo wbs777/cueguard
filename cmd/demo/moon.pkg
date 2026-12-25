@@ -1,0 +1,5 @@
+import {
+  "wbs777/cueguard",
+}
+
+pkgtype(kind: "executable")
