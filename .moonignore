@@ -1,0 +1,5 @@
+/.github/
+/dist/
+/_build/
+/.git/
+*.log

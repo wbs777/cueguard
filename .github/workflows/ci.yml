@@ -1,0 +1,28 @@
+name: CueGuard CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install official MoonBit toolchain
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh -o "$RUNNER_TEMP/moon-install.sh"
+          bash "$RUNNER_TEMP/moon-install.sh"
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Check, build and test
+        run: |
+          moon version
+          moon check
+          moon build
+          moon test
+          moon test --target js
+          moon run cmd/demo
+          moon build --target js --release
+          node scripts/bundle.mjs
+          moon package --list

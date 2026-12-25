@@ -1,0 +1,55 @@
+# CueGuard
+
+[![CI](https://github.com/wbs777/cueguard/actions/workflows/ci.yml/badge.svg)](https://github.com/wbs777/cueguard/actions/workflows/ci.yml)
+
+MoonBit library for comparing two SRT timelines without assuming a one-to-one mapping between subtitle cues. It reports missing **time coverage**, not translation accuracy. It never rewrites media or subtitle files.
+
+双语字幕交付前，用原文时间轴找出译文可能漏掉的时段。原文一句可能被拆成两句，几句也可能合并。工具先合并译文各段的时间范围，再计算每条原文实际被覆盖的毫秒数。即使译文片段互相重叠，也不会重复计时。报告只输出段落位置、时间和状态，不包含字幕正文。
+
+## Try it
+
+Use the [official MoonBit toolchain](https://www.moonbitlang.com/download/). Tested with moon 0.1.20261218 and Node 22+. No third-party runtime packages.
+
+```sh
+git clone https://github.com/wbs777/cueguard.git
+cd cueguard
+moon check
+moon build
+moon test
+moon test --target js
+moon run cmd/demo
+```
+
+The demo splits the first translation into two cues and omits the second. With an explicit target shift of −400 ms, expect the following tab-separated rows.
+
+```text
+cue  start_ms  end_ms  covered_ms  gap_ms  status
+1    0         1000    1000        0       covered
+2    2000      3000    0           1000    missing
+```
+
+In this tiny example two shifts are equally good. The estimator reports the tie instead of choosing one. A human needs to listen before applying a correction.
+
+### Offline browser tool
+
+```sh
+moon build --target js --release
+node scripts/bundle.mjs
+```
+
+Open `dist/cueguard.html` locally. The browser demo is a different three-cue example with one missing cue. Try −400 and export the TSV. Text stays on the device. The bundle uses a data module and needs a modern browser. No web server or account required.
+
+## API
+
+- `parse_srt(s)` returns ordered time pairs and an error line. Zero indicates success. UTF-8 BOM, CRLF, LF and multi-line dialogue are accepted. Numbering is syntactic only.
+- `coverage(source, target, shift_ms)` returns the number of covered milliseconds per source cue. Positive shifts delay the target. Invalid or unsorted intervals yield None.
+- `offsets(source, target, candidates)` maximizes intersection between the **unions** of both tracks. It returns all tied optima and a duration. No overlap produces an empty candidate list. The convenience function `estimate` searches ±2 seconds in 100 ms steps.
+- `report(original, translation, delta)` returns TSV or a line-level error. The output cue is a one-based position. `scan` diagnoses nested overlaps within one track, referring to a zero-based owner index.
+
+All times are half-open integer millisecond intervals. Union construction is linear for sorted tracks. Per-cue coverage costs O(n + m + k), where k counts intersecting source and merged target pairs. Very dense nested input can be quadratic. Candidate scoring on disjoint unions takes O(c × (n + m)) plus tie deduplication. The browser report and estimator limit each input to 10,000 cues. The tests include an independent 46,080-case occupancy oracle plus regressions for adjacency, nesting, bad clocks, split/merged cues, ties and shifts.
+
+## Limits and provenance
+
+Standard SRT only. Require numeric IDs, two-digit hours (00–99), comma milliseconds, ascending starts and blank lines between cues. No style positioning, malformed timestamps or dialogue lines containing the arrow token. An offset cannot model speed changes or scene cuts. Unrelated speech at the same time may look fully covered.
+
+Original implementation with AI-assisted coding, documentation and synthetic tests. No customer files or third-party subtitle corpus. See [project rationale](PROPOSAL.md) for scope and remaining validation. MIT, see [LICENSE](LICENSE).
