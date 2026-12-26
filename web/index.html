@@ -1,10 +1,13 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CueGuard · 双语字幕时间覆盖</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f4f9;color:#14243e;font:16px/1.65 system-ui,sans-serif}main{max-width:1050px;margin:36px auto;padding:0 20px}h1{font-size:clamp(25px,4vw,38px);margin:5px 0}b{color:#3654bc}section{background:#fff;border:1px solid #d9dfea;padding:20px;border-radius:14px;margin:18px 0}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:20px}label{font-weight:600}textarea,input,button{font:inherit;border-radius:7px;border:1px solid #b2c2d9;padding:8px 12px}textarea{display:block;font:15px/1.5 monospace;min-height:230px;width:100%;margin-top:6px;background:#f8faff}input{width:118px}button{background:#284ac0;color:white;cursor:pointer;margin:6px 0}button:disabled{opacity:.45;cursor:default}pre{overflow:auto;max-height:420px;line-height:1.8;background:#10213a;color:#f3fbff;padding:15px;border-radius:8px}small{color:#516883;font-size:14px}#note{font-weight:600}hr{border:none;border-top:1px solid #e5e9f2}
+input[type=file]{width:100%;font-size:14px}select{font:inherit;padding:8px 10px;border:1px solid #b2c2d9;border-radius:7px;background:white}#options{margin:12px 0}p{margin:10px 0}
 </style>
 <main><b>CUEGUARD　/　离线工具</b><h1>找出双语字幕没有对上的时段</h1>
 <p>每行按原文的时间统计。译文拆句、并句或互相重叠时，相同时间只计算一次。数据仅在本机处理。</p>
-<section><div class="pair"><label>原文 SRT<textarea id="src" spellcheck="false">1
+<section><div id="options"><label>检查项目 <select id="mode"><option value="report">逐段覆盖</option><option value="gaps">双向缺口</option><option value="timing">原文单轨检查</option><option value="drift">分段错位</option></select></label>
+<p id="hint"></p></div>
+<div class="pair"><div><label>原文文件<input type="file" id="srcFile" accept=".srt,.vtt"></label><label>原文 SRT / VTT<textarea id="src" spellcheck="false">1
 00:00:00,000 --> 00:00:01,000
 开场
 
@@ -14,8 +17,8 @@
 
 3
 00:00:05,000 --> 00:00:06,000
-结尾</textarea></label>
-<label>译文 SRT<textarea id="dst" spellcheck="false">1
+结尾</textarea></label></div>
+<div id="target"><label>译文文件<input type="file" id="dstFile" accept=".srt,.vtt"></label><label>译文 SRT / VTT<textarea id="dst" spellcheck="false">1
 00:00:00,400 --> 00:00:00,900
 The
 
@@ -25,30 +28,85 @@ opening
 
 3
 00:00:05,400 --> 00:00:06,400
-Closing</textarea></label></div>
-<p><label>译文偏移（毫秒） <input type="number" value="0" id="ms" min="-359999999" max="359999999"></label>
+Closing</textarea></label></div></div>
+<p><label id="shiftBox">译文偏移（毫秒） <input type="number" value="0" id="ms" min="-359999999" max="359999999"></label>
 <button id="run">核对时间</button> <button id="save" disabled>导出 TSV 报告</button></p>
-<small>正数推迟译文，负数提前。以 100 毫秒步长搜索 ±2 秒，不自动应用。示例可填 -400 再对照。</small></section>
+<small>本地导入 UTF-8 字幕，每份最多 8 MiB。选择文件后请点击核对时间。粘贴或修改文本也可以检查。</small></section>
 <section aria-live="polite"><div id="note">正在加载本地模块…</div><p id="suggest"></p><pre id="out"></pre>
-<small>covered 全覆盖　·　partial 部分覆盖　·　missing 未覆盖。无覆盖仅提示复查，不能证明漏译。不会改写字幕。每轨最多 10,000 段，时间范围 00:00:00,000 至 99:59:59,999，按起点升序。</small></section></main>
+<small>无覆盖仅提示复查，不能证明漏译。不会改写字幕。每轨最多 10,000 段，时间范围 00:00:00,000 至 99:59:59,999，按起点升序。</small></section></main>
 <script type="module">
-import {report,estimate} from "@@MODULE@@";
-const $=id=>document.getElementById(id);
-function clearResult(){ $("save").disabled=true;$("note").textContent="输入有变动，请重新检查";$("suggest").textContent="";$("out").textContent="" }
-for(const id of ["src","dst","ms"])$(id).oninput=clearResult;
-$("run").onclick=()=>{
- clearResult();
- const a=$("src").value,b=$("dst").value,d=$("ms").valueAsNumber;
- if(!Number.isInteger(d)||Math.abs(d)>359999999){$("note").textContent="请输入范围内的整数毫秒";return}
- const t=report(a,b,d);
- if(t.startsWith("ERROR")){$("note").textContent="检查输入格式和时间顺序。source 指原文，target 指译文。";$("out").textContent=t;return}
- const rows=t.trim().split("\n").slice(1);
- $("note").textContent="原文 "+rows.length+" 段，未覆盖 "+rows.filter(l=>l.endsWith("missing")).length+" 段，部分覆盖 "+rows.filter(l=>l.endsWith("partial")).length+" 段";
- const info=estimate(a,b);
- $("suggest").textContent=info.startsWith("ambiguous")?"多个候选并列，无法唯一确定偏移。"+info:info.startsWith("target")?"候选偏移 "+info.split("=")[1].split(",")[0]+"（相对未调整的译文）":"范围内没有可靠匹配";
- $("out").textContent=t;
- $("save").disabled=false;
- $("save").onclick=()=>{let link=document.createElement("a");link.href=URL.createObjectURL(new Blob([t],{type:"text/tab-separated-values"}));link.download="cueguard-"+d+"ms.tsv";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)};
+import {report,estimate,gaps,timing,drift} from "@@MODULE@@";
+const $ = id => document.getElementById(id);
+const hints = {
+ report:"covered 全覆盖，partial 部分覆盖，missing 未覆盖。正数推迟译文，负数提前。示例可填 -400。候选值按 100 毫秒步长搜索 ±2 秒。",
+ gaps:"每行是一段仅出现在单侧的时间，按对应文件自身的时间轴列出。正数推迟译文，负数提前。",
+ timing:"只检查原文。标出重叠、短于 500 毫秒的字幕及不足 80 毫秒的正间隔。related_cue 指关联段序号。",
+ drift:"每分钟独立搜索 ±2 秒内的偏移，不应用手填偏移。unique 表示唯一最佳值，ambiguous 表示并列，no_match 表示未匹配。"
 };
+function clearResult(){
+ $("save").disabled = true;
+ $("save").onclick = null;
+ $("note").textContent = "输入有变动，请重新检查";
+ $("suggest").textContent = $("out").textContent = "";
+}
+function configure(){
+ clearResult();
+ const mode = $("mode").value;
+ $("target").hidden = mode === "timing";
+ $("shiftBox").hidden = mode === "timing" || mode === "drift";
+ $("hint").textContent = hints[mode];
+}
+$("mode").onchange = configure;
+$("ms").oninput = clearResult;
+for(const id of ["src","dst"]){
+ const picker = $(id+"File"), area = $(id);
+ let revision = 0;
+ area.oninput = () => { revision++; picker.value = ""; clearResult(); };
+ picker.onchange = async () => {
+  const file = picker.files[0];
+  if (!file) return;
+  const version = ++revision;
+  clearResult();
+  area.value = "";
+  try {
+   if (file.size > 8388608) throw Error();
+   const data = new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+   if (revision !== version) return;
+   area.value = data;
+   clearResult();
+  } catch {
+   if (revision !== version) return;
+   picker.value = "";
+   clearResult();
+   $("note").textContent = "导入失败，请检查文件大小和 UTF-8 编码";
+  }
+ };
+}
+$("run").onclick = () => {
+ clearResult();
+ const a=$("src").value, b=$("dst").value, mode=$("mode").value;
+ const d=$("shiftBox").hidden ? 0 : $("ms").valueAsNumber;
+ if(!Number.isInteger(d)||Math.abs(d)>359999999){$("note").textContent="请输入范围内的整数毫秒";return}
+ const t={report:()=>report(a,b,d),gaps:()=>gaps(a,b,d),timing:()=>timing(a,500,80),drift:()=>drift(a,b,60000)}[mode]();
+ $("out").textContent=t;
+ if(t.startsWith("ERROR")){$("note").textContent="检查输入格式和时间顺序。source 指原文，target 指译文。";return}
+ const rows=t.trim().split("\n").slice(1);
+ const counts={timing:"处单轨提示",drift:"个含原文的时间窗",gaps:"段单侧缺口"};
+ $("note").textContent=rows.length+" "+counts[mode];
+ if(mode==="report"){
+  $("note").textContent="原文 "+rows.length+" 段，未覆盖 "+rows.filter(l=>l.endsWith("missing")).length+" 段，部分覆盖 "+rows.filter(l=>l.endsWith("partial")).length+" 段";
+  const info=estimate(a,b);
+  $("suggest").textContent=info.startsWith("ambiguous")?"多个候选并列，无法唯一确定偏移。"+info:info.startsWith("target")?"候选偏移 "+info.split("=")[1].split(",")[0]+"（相对未调整的译文）":"范围内没有可靠匹配";
+ }
+ $("save").disabled=false;
+ $("save").onclick=()=>{
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([t],{type:"text/tab-separated-values"}));
+  link.download="cueguard-"+mode+"-"+d+"ms.tsv";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+ };
+};
+configure();
 $("run").click();
 </script></html>

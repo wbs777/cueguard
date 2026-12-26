@@ -37,7 +37,7 @@ moon build --target js --release
 node scripts/bundle.mjs
 ```
 
-Open `dist/cueguard.html` locally. The browser demo is a different three-cue example with one missing cue. Try −400 and export the TSV. Text stays on the device. The bundle uses a data module and needs a modern browser. No web server or account required.
+Open `dist/cueguard.html` locally. Paste tracks or load UTF-8 files (8 MiB each). Select per-cue coverage, bidirectional gaps, single-track warnings (500/80 ms), or local drift (60 s windows). The browser demo is a different three-cue example with one missing cue. Try −400 and export the TSV. Text stays on the device. The bundle uses a data module and needs a modern browser. No web server or account required.
 
 ### Local CLI
 
