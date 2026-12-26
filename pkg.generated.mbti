@@ -6,6 +6,8 @@ pub fn audit(Int32, Int32, Int32, Int32) -> Int32
 
 pub fn coverage(Array[(Int32, Int32)], Array[(Int32, Int32)], Int32) -> Array[Int32]?
 
+pub fn drift_report(String, String, Int32) -> String
+
 pub fn estimate(String, String) -> String
 
 pub fn gap_report(String, String, Int32) -> String
