@@ -42,6 +42,7 @@ Open `dist/cueguard.html` locally. The browser demo is a different three-cue exa
 ## API
 
 - `parse_srt(s)` returns ordered time pairs and an error line. Zero indicates success. UTF-8 BOM, CRLF, LF and multi-line dialogue are accepted. Numbering is syntactic only.
+- `gap_report(original, translation, delta)` lists exact unmatched windows on both sides. Each row uses the native clock of the track in `only_in`. A header alone means the unions agree. `gaps` returns one direction as intervals.
 - `coverage(source, target, shift_ms)` returns the number of covered milliseconds per source cue. Positive shifts delay the target. Invalid or unsorted intervals yield None.
 - `offsets(source, target, candidates)` maximizes intersection between the **unions** of both tracks. It returns all tied optima and a duration. No overlap produces an empty candidate list. The convenience function `estimate` searches ±2 seconds in 100 ms steps.
 - `report(original, translation, delta)` returns TSV or a line-level error. The output cue is a one-based position. `scan` diagnoses nested overlaps within one track, referring to a zero-based owner index.

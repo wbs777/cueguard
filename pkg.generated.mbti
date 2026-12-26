@@ -8,6 +8,10 @@ pub fn coverage(Array[(Int32, Int32)], Array[(Int32, Int32)], Int32) -> Array[In
 
 pub fn estimate(String, String) -> String
 
+pub fn gap_report(String, String, Int32) -> String
+
+pub fn gaps(Array[(Int32, Int32)], Array[(Int32, Int32)], Int32) -> Array[(Int32, Int32)]?
+
 pub fn offsets(Array[(Int32, Int32)], Array[(Int32, Int32)], Array[Int32]) -> (Array[Int32], Int32)?
 
 pub fn parse_srt(String) -> (Array[(Int32, Int32)], Int32)
