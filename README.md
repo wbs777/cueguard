@@ -43,6 +43,7 @@ Open `dist/cueguard.html` locally. The browser demo is a different three-cue exa
 
 - `parse_track` auto-detects WEBVTT or SRT. VTT accepts a header followed by a blank line, optional IDs, NOTE blocks, `mm:ss.mmm` or `hh:mm:ss.mmm` and ignores positioning settings. STYLE, REGION and header metadata blocks are unsupported. Mixed formats work in all comparison reports.
 - `parse_srt(s)` returns ordered time pairs and an error line. Zero indicates success. UTF-8 BOM, CRLF, LF and multi-line dialogue are accepted. Numbering is syntactic only.
+- `timing_report(track, min_duration, min_pause)` checks a single track for short cues, overlaps and positive pauses below the threshold in milliseconds. Zero disables the corresponding threshold. `related_cue` is one-based and points to the earlier cue with the furthest end. Multiple warnings can refer to the same cue.
 - `gap_report(original, translation, delta)` lists exact unmatched windows on both sides. Each row uses the native clock of the track in `only_in`. A header alone means the unions agree. `gaps` returns one direction as intervals.
 - `coverage(source, target, shift_ms)` returns the number of covered milliseconds per source cue. Positive shifts delay the target. Invalid or unsorted intervals yield None.
 - `offsets(source, target, candidates)` maximizes intersection between the **unions** of both tracks. It returns all tied optima and a duration. No overlap produces an empty candidate list. The convenience function `estimate` searches ±2 seconds in 100 ms steps.

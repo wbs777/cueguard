@@ -24,6 +24,8 @@ pub fn scan(Array[(Int32, Int32)]) -> Array[(Int32, Int32)]
 
 pub fn time_ms(String) -> Int32
 
+pub fn timing_report(String, Int32, Int32) -> String
+
 // Errors
 
 // Types and methods
