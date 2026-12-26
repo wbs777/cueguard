@@ -2,11 +2,11 @@
 /// TSV uses source cue positions, not possibly unreliable SRT sequence IDs.
 /// The rows never contain input text. Coverage is temporal, not semantic.
 pub fn report(original : String, translation : String, delta : Int32) -> String {
-  let (src, err) = parse_srt(original)
+  let (src, err) = parse_track(original)
   if err > 0 {
     return "ERROR\tsource\tline=\{err}"
   }
-  let (dst, err2) = parse_srt(translation)
+  let (dst, err2) = parse_track(translation)
   if err2 > 0 {
     return "ERROR\ttarget\tline=\{err2}"
   }
@@ -35,8 +35,8 @@ pub fn report(original : String, translation : String, delta : Int32) -> String 
 /// Evaluate shifts from -2000 to +2000ms at 100ms steps.
 /// Show ties, a no-match condition, and the baseline score.
 pub fn estimate(original : String, translation : String) -> String {
-  let (a, e) = parse_srt(original)
-  let (b, f) = parse_srt(translation)
+  let (a, e) = parse_track(original)
+  let (b, f) = parse_track(translation)
   if e > 0 || f > 0 || a.length() > 10000 || b.length() > 10000 {
     return "invalid input"
   }

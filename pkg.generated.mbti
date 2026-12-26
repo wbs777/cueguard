@@ -16,6 +16,8 @@ pub fn offsets(Array[(Int32, Int32)], Array[(Int32, Int32)], Array[Int32]) -> (A
 
 pub fn parse_srt(String) -> (Array[(Int32, Int32)], Int32)
 
+pub fn parse_track(String) -> (Array[(Int32, Int32)], Int32)
+
 pub fn report(String, String, Int32) -> String
 
 pub fn scan(Array[(Int32, Int32)]) -> Array[(Int32, Int32)]

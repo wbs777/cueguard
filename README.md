@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/wbs777/cueguard/actions/workflows/ci.yml/badge.svg)](https://github.com/wbs777/cueguard/actions/workflows/ci.yml)
 
-MoonBit library for comparing two SRT timelines without assuming a one-to-one mapping between subtitle cues. It reports missing **time coverage**, not translation accuracy. It never rewrites media or subtitle files.
+MoonBit library for comparing SRT and WebVTT timelines without assuming a one-to-one mapping between subtitle cues. It reports missing **time coverage**, not translation accuracy. It never rewrites media or subtitle files.
 
 双语字幕交付前，用原文时间轴找出译文可能漏掉的时段。原文一句可能被拆成两句，几句也可能合并。工具先合并译文各段的时间范围，再计算每条原文实际被覆盖的毫秒数。即使译文片段互相重叠，也不会重复计时。报告只输出段落位置、时间和状态，不包含字幕正文。
 
@@ -41,6 +41,7 @@ Open `dist/cueguard.html` locally. The browser demo is a different three-cue exa
 
 ## API
 
+- `parse_track` auto-detects WEBVTT or SRT. VTT accepts a header followed by a blank line, optional IDs, NOTE blocks, `mm:ss.mmm` or `hh:mm:ss.mmm` and ignores positioning settings. STYLE, REGION and header metadata blocks are unsupported. Mixed formats work in all comparison reports.
 - `parse_srt(s)` returns ordered time pairs and an error line. Zero indicates success. UTF-8 BOM, CRLF, LF and multi-line dialogue are accepted. Numbering is syntactic only.
 - `gap_report(original, translation, delta)` lists exact unmatched windows on both sides. Each row uses the native clock of the track in `only_in`. A header alone means the unions agree. `gaps` returns one direction as intervals.
 - `coverage(source, target, shift_ms)` returns the number of covered milliseconds per source cue. Positive shifts delay the target. Invalid or unsorted intervals yield None.
@@ -51,6 +52,6 @@ All times are half-open integer millisecond intervals. Union construction is lin
 
 ## Limits and provenance
 
-Standard SRT only. Require numeric IDs, two-digit hours (00–99), comma milliseconds, ascending starts and blank lines between cues. No style positioning, malformed timestamps or dialogue lines containing the arrow token. An offset cannot model speed changes or scene cuts. Unrelated speech at the same time may look fully covered.
+For SRT, require numeric IDs, two-digit hours (00–99), comma milliseconds, ascending starts and blank lines between cues. No style positioning, malformed timestamps or dialogue lines containing the arrow token. An offset cannot model speed changes or scene cuts. Unrelated speech at the same time may look fully covered.
 
 Original implementation with AI-assisted coding, documentation and synthetic tests. No customer files or third-party subtitle corpus. See [project rationale](PROPOSAL.md) for scope and remaining validation. MIT, see [LICENSE](LICENSE).

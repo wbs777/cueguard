@@ -43,11 +43,11 @@ pub fn gap_report(
   translation : String,
   delta : Int32,
 ) -> String {
-  let (a, err) = parse_srt(original)
+  let (a, err) = parse_track(original)
   if err != 0 {
     return "ERROR\tsource\tline=\{err}"
   }
-  let (b, err2) = parse_srt(translation)
+  let (b, err2) = parse_track(translation)
   if err2 != 0 {
     return "ERROR\ttarget\tline=\{err2}"
   }
