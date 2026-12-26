@@ -1,8 +1,7 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
-const compiled=fs.readFileSync("_build/js/release/build/cmd/web/web.js","utf8");
-const url="data:text/javascript;base64,"+Buffer.from(compiled).toString("base64");
-const {estimate,report}=await import(url);
+import {engine, moduleURL as url} from "./core.mjs";
+const {estimate, report} = engine;
 const cue="1\n00:00:00,000 --> 00:00:01,000\n例子";
 assert.match(report(cue,cue,0),/1000\t0\tcovered/);
 assert.match(estimate(cue,cue),/shift=0 ms/);

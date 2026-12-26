@@ -39,6 +39,18 @@ node scripts/bundle.mjs
 
 Open `dist/cueguard.html` locally. The browser demo is a different three-cue example with one missing cue. Try −400 and export the TSV. Text stays on the device. The bundle uses a data module and needs a modern browser. No web server or account required.
 
+### Local CLI
+
+After the release JS build above, run from the repository root. Provide UTF-8 files up to 8 MiB each. A report goes to stdout, errors to stderr with exit status 2. The final arguments below are milliseconds. No files are modified by these commands.
+
+```sh
+node scripts/check.mjs report original.srt translation.vtt -400
+node scripts/check.mjs gaps original.srt translation.vtt 0
+node scripts/check.mjs drift original.srt translation.vtt 60000
+node scripts/check.mjs timing original.srt 500 80
+node --test
+```
+
 ## API
 
 - `parse_track` auto-detects WEBVTT or SRT. VTT accepts a header followed by a blank line, optional IDs, NOTE blocks, `mm:ss.mmm` or `hh:mm:ss.mmm` and ignores positioning settings. STYLE, REGION and header metadata blocks are unsupported. Mixed formats work in all comparison reports.

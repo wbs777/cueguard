@@ -2,9 +2,15 @@
 package "wbs777/cueguard/cmd/web"
 
 // Values
+pub fn web_drift(String, String, Int32) -> String
+
 pub fn web_estimate(String, String) -> String
 
+pub fn web_gaps(String, String, Int32) -> String
+
 pub fn web_report(String, String, Int32) -> String
+
+pub fn web_timing(String, Int32, Int32) -> String
 
 // Errors
 
