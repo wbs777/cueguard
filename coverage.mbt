@@ -36,26 +36,42 @@ pub fn coverage(
   }
   guard compact(src) is Some(_) else { return None }
   guard compact(dst) is Some(track) else { return None }
+  let prefix = [0]
+  for i, span in track {
+    prefix.push(prefix[i] + span.1 - span.0)
+  }
   let out = []
-  let mut head = 0
   for row in src {
-    let (s, e) = row
-    while head < track.length() && track[head].1 + delta <= s {
-      head += 1
-    }
-    let mut k = head
-    let mut total = 0
-    while k < track.length() && track[k].0 + delta < e {
-      let a = track[k].0 + delta
-      let b = track[k].1 + delta
-      let left = if a > s { a } else { s }
-      let right = if b < e { b } else { e }
-      total += right - left
-      k += 1
-    }
-    out.push(total)
+    out.push(
+      covered_before(track, prefix, row.1 - delta) -
+      covered_before(track, prefix, row.0 - delta),
+    )
   }
   Some(out)
+}
+
+///|
+/// Locate the first span ending strictly after t. Earlier spans are complete.
+fn covered_before(
+  track : Array[(Int32, Int32)],
+  prefix : Array[Int32],
+  t : Int32,
+) -> Int32 {
+  let mut lo = 0
+  let mut hi = track.length()
+  while lo < hi {
+    let mid = lo + (hi - lo) / 2
+    if track[mid].1 <= t {
+      lo = mid + 1
+    } else {
+      hi = mid
+    }
+  }
+  if lo < track.length() && track[lo].0 < t {
+    prefix[lo] + t - track[lo].0
+  } else {
+    prefix[lo]
+  }
 }
 
 ///|
@@ -74,10 +90,26 @@ pub fn offsets(
   let mut best = 0
   let mut choices = []
   for shift in candidates {
-    guard coverage(a, b, shift) is Some(ms) else { return None }
+    if shift < -359999999 || shift > 359999999 {
+      return None
+    }
     let mut sum = 0
-    for x in ms {
-      sum += x
+    let mut i = 0
+    let mut j = 0
+    while i < a.length() && j < b.length() {
+      let (s, e) = a[i]
+      let (u, v) = b[j]
+      let l = if s > u + shift { s } else { u + shift }
+      let r = if e < v + shift { e } else { v + shift }
+      if r > l {
+        sum += r - l
+      }
+      if e <= v + shift {
+        i += 1
+      }
+      if e >= v + shift {
+        j += 1
+      }
     }
     if sum > best {
       choices = [shift]

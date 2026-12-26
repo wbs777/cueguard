@@ -46,7 +46,7 @@ Open `dist/cueguard.html` locally. The browser demo is a different three-cue exa
 - `offsets(source, target, candidates)` maximizes intersection between the **unions** of both tracks. It returns all tied optima and a duration. No overlap produces an empty candidate list. The convenience function `estimate` searches ±2 seconds in 100 ms steps.
 - `report(original, translation, delta)` returns TSV or a line-level error. The output cue is a one-based position. `scan` diagnoses nested overlaps within one track, referring to a zero-based owner index.
 
-All times are half-open integer millisecond intervals. Union construction is linear for sorted tracks. Per-cue coverage costs O(n + m + k), where k counts intersecting source and merged target pairs. Very dense nested input can be quadratic. Candidate scoring on disjoint unions takes O(c × (n + m)) plus tie deduplication. The browser report and estimator limit each input to 10,000 cues. The tests include an independent 46,080-case occupancy oracle plus regressions for adjacency, nesting, bad clocks, split/merged cues, ties and shifts.
+All times are half-open integer millisecond intervals. Union construction is linear for sorted tracks. Prefix sums on the target union and two binary searches per source cue bound coverage to O(m + n log(m + 1)) even for nested cues. Candidate scoring on disjoint unions takes O(c × (n + m)) plus tie deduplication. The browser report and estimator limit each input to 10,000 cues. The tests include an independent 46,080-case occupancy oracle plus regressions for adjacency, nesting, bad clocks, split/merged cues, ties and shifts.
 
 ## Limits and provenance
 
