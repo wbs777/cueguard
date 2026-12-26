@@ -48,8 +48,12 @@ node scripts/check.mjs report original.srt translation.vtt -400
 node scripts/check.mjs gaps original.srt translation.vtt 0
 node scripts/check.mjs drift original.srt translation.vtt 60000
 node scripts/check.mjs timing original.srt 500 80
-node --test
+node --test scripts/*.test.mjs
 ```
+
+### Batch triage
+
+`node scripts/batch.mjs originals translations` pairs exact, case-sensitive filename stems in two directories, ignoring subdirectories and links. A missing or ambiguous partner is reported without guessing. The TSV includes JSON-quoted stems (which may be sensitive) and unmatched milliseconds on each native clock at zero shift. Exit code 0 means equal timing unions throughout, 1 means review, 2 means incomplete or invalid input. An error on one pair does not suppress other pairs. Timing alone cannot certify translation quality.
 
 ## API
 

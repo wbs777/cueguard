@@ -25,5 +25,5 @@ jobs:
           moon run cmd/demo
           moon build --target js --release
           node scripts/bundle.mjs
-          node --test
+          node --test scripts/*.test.mjs
           moon package --list
